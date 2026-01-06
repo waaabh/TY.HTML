@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple, mobile-friendly thank you page for birthday wishes. Shareable and customizable.">
+  <title>Thank you — Birthday wishes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg1:#fff6e6;--bg2:#ffe6f0;--card:#ffffff;--text:#222;--accent:#ef476f}
+    body.party{--bg1:#0f1724;--bg2:#07123a;--card:linear-gradient(135deg,#0b1228,#16213e);--text:#f7fafc;--accent:#ffd166}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:1.25rem;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .container{
+      width:100%;
+      max-width:760px;
+      background:rgba(255,255,255,0.95);
+      border-radius:16px;
+      box-shadow:0 10px 30px rgba(16,24,40,0.08);
+      padding:2rem;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    body.party .container{background:var(--card);box-shadow:0 12px 30px rgba(2,6,23,0.6)}
+    h1{margin:0;font-size:clamp(1.5rem,5vw,2.25rem);line-height:1.05}
+    p{margin:.75rem 0 0;font-size:clamp(1rem,2.5vw,1.125rem);color:#444}
+    .signature{margin-top:1.1rem;font-weight:600;color:#555}
+  .badges{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+  .badge{background:rgba(255,255,255,0.9);padding:.45rem .75rem;border-radius:999px;box-shadow:0 4px 12px rgba(16,24,40,0.06);font-weight:600}
+  body.party .badge{background:rgba(255,255,255,0.06);box-shadow:none}
+    .footer{margin-top:1rem;font-size:.9rem;color:#666}
+
+  /* top-right controls */
+  .controls{position:absolute;top:12px;right:12px;display:flex;gap:.5rem}
+  .ctrl-btn{background:rgba(255,255,255,0.92);border:0;padding:.45rem .6rem;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+  .ctrl-btn:active{transform:translateY(1px)}
+  body.party .ctrl-btn{background:rgba(255,255,255,0.06);color:var(--text);box-shadow:none}
+
+    /* Confetti (subtle) */
+    .confetti{position:absolute;inset:0;pointer-events:none}
+    .confetti span{
+      position:absolute;top:-10vh;width:8px;height:12px;border-radius:2px;opacity:.95;transform-origin:center;animation:fall linear infinite
+    }
+    .confetti span:nth-child(1){left:8%;background:#ffd166;animation-duration:3.6s}
+    .confetti span:nth-child(2){left:22%;background:#06d6a0;animation-duration:3.2s}
+    .confetti span:nth-child(3){left:36%;background:#118ab2;animation-duration:4s}
+    .confetti span:nth-child(4){left:50%;background:#ef476f;animation-duration:3.4s}
+    .confetti span:nth-child(5){left:74%;background:#ffd166;animation-duration:3.8s}
+    @keyframes fall{0%{transform:translateY(-8vh) rotate(0)}100%{transform:translateY(110vh) rotate(360deg)}}
+
+    /* small responsive tweaks */
+    @media (max-width:420px){
+      .container{padding:1.25rem;border-radius:12px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .confetti span{animation:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <main class="container" role="main">
+    <div class="controls" aria-hidden="false">
+      <button id="shareBtn" class="ctrl-btn" aria-label="Share this page">Share</button>
+      <button id="themeBtn" class="ctrl-btn" aria-pressed="false" aria-label="Toggle theme">Theme</button>
+    </div>
+
+    <h1>Thank you for the birthday wishes!</h1>
+    <p>Your messages, calls and kind thoughts made my day extra special — I appreciate every one of you.</p>
+
+    <div class="badges" aria-hidden="false">
+      <div class="badge">🎉 Grateful</div>
+      <div class="badge">❤️ Blessed</div>
+      <div class="badge">😊 Thankful</div>
+    </div>
+
+    <div class="signature">KONYO</div>
+    <div class="footer">Made with gratitude • Mobile-friendly</div>
+
+    <div id="toast" role="status" style="position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:rgba(0,0,0,0.8);color:#fff;padding:.5rem 1rem;border-radius:999px;display:none;z-index:60">Link copied to clipboard</div>
+
+  </main>
+
+  <script>
+    // small accessibility improvement: focus the main container for keyboard/screen-reader users
+    (function(){
+      const m=document.querySelector('main');
+      if(m){ m.setAttribute('tabindex','-1'); m.focus(); }
+
+      // Theme toggle: toggles 'party' class on body
+      const themeBtn = document.getElementById('themeBtn');
+      if(themeBtn){
+        function updateThemeButton(){
+          const on = document.body.classList.contains('party');
+          themeBtn.setAttribute('aria-pressed', String(on));
+          themeBtn.textContent = on ? 'Light' : 'Party';
+        }
+        themeBtn.addEventListener('click', ()=>{ document.body.classList.toggle('party'); updateThemeButton(); });
+        updateThemeButton();
+      }
+
+      // Share / Copy link
+      const shareBtn = document.getElementById('shareBtn');
+      const toast = document.getElementById('toast');
+      function showToast(msg='Link copied to clipboard'){ if(!toast) return; toast.textContent = msg; toast.style.display = 'block'; setTimeout(()=>toast.style.display='none',2200); }
+      if(shareBtn){
+        shareBtn.addEventListener('click', async ()=>{
+          const shareData = { title: document.title, text: 'Thank you for the birthday wishes', url: location.href };
+          try{
+            if(navigator.share){ await navigator.share(shareData); }
+            else if(navigator.clipboard){ await navigator.clipboard.writeText(location.href); showToast(); }
+            else { window.prompt('Copy this link:', location.href); }
+          }catch(e){ console.warn('Share failed', e); showToast('Could not share — link copied'); }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>thank you</title>
+</head>
+<>
+<body>
+    
+</body>
+</html>
